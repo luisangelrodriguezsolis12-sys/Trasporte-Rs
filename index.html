@@ -1,0 +1,1960 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Transportes LR | Transporte Turístico Premium · Guadalajara</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<!-- GSAP + ScrollTrigger + SplitText (CDN) -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<style>
+/* ════════════════════════════════════════
+   VARIABLES & RESET
+════════════════════════════════════════ */
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --ink:#0A0C10;
+  --ink2:#13161F;
+  --ink3:#1C2030;
+  --gold:#C9922B;
+  --gold-l:#E8B455;
+  --gold-xl:#F5CC7A;
+  --cyan:#00C4AA;
+  --white:#FFFFFF;
+  --off:#F5F4EF;
+  --muted:#7C8496;
+  --r:5%;          /* section side padding */
+}
+html{scroll-behavior:smooth;font-size:16px;}
+body{
+  font-family:'Inter',sans-serif;
+  background:var(--off);color:var(--ink);
+  overflow-x:hidden;
+}
+h1,h2,h3,h4,.brand,.stat-num{font-family:'Syne',sans-serif;}
+img{display:block;max-width:100%;}
+a{text-decoration:none;}
+ 
+/* ════════════════════════════════════════
+   CURSOR
+════════════════════════════════════════ */
+#cur{
+  position:fixed;width:10px;height:10px;
+  background:var(--gold);border-radius:50%;
+  pointer-events:none;z-index:9999;
+  transform:translate(-50%,-50%);
+  transition:width .2s,height .2s,background .2s;
+}
+#cur-ring{
+  position:fixed;width:38px;height:38px;
+  border:1.5px solid rgba(201,146,43,.5);border-radius:50%;
+  pointer-events:none;z-index:9998;
+  transform:translate(-50%,-50%);
+  transition:width .25s,height .25s,border-color .25s;
+}
+body.hovering #cur{width:18px;height:18px;background:var(--gold-l);}
+body.hovering #cur-ring{width:52px;height:52px;border-color:rgba(201,146,43,.8);}
+ 
+/* ════════════════════════════════════════
+   LOADER
+════════════════════════════════════════ */
+#loader{
+  position:fixed;inset:0;z-index:9500;
+  background:var(--ink);
+  display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  gap:28px;
+}
+.ld-wordmark{
+  font-family:'Syne',sans-serif;font-weight:800;
+  font-size:2rem;letter-spacing:3px;color:var(--white);
+  overflow:hidden;
+}
+.ld-wordmark span{color:var(--gold);}
+.ld-line{
+  width:0;height:2px;
+  background:linear-gradient(90deg,var(--gold),var(--gold-l));
+  border-radius:2px;
+}
+.ld-pct{
+  font-size:.72rem;letter-spacing:3px;
+  color:rgba(255,255,255,.3);
+}
+ 
+/* ════════════════════════════════════════
+   CANVAS PARTÍCULAS
+════════════════════════════════════════ */
+#pcv{
+  position:fixed;inset:0;z-index:0;
+  pointer-events:none;opacity:.4;
+}
+ 
+/* ════════════════════════════════════════
+   NAV
+════════════════════════════════════════ */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:400;
+  height:68px;padding:0 var(--r);
+  display:flex;align-items:center;justify-content:space-between;
+  transition:background .4s,box-shadow .4s;
+}
+nav.stuck{
+  background:rgba(10,12,16,.96);
+  box-shadow:0 1px 0 rgba(201,146,43,.18);
+  backdrop-filter:blur(18px);
+}
+.brand{
+  display:flex;align-items:center;gap:10px;
+  color:var(--white);font-size:1.25rem;font-weight:800;
+  letter-spacing:.5px;
+}
+.brand-ico{
+  width:36px;height:36px;border-radius:10px;
+  background:var(--gold);
+  display:flex;align-items:center;justify-content:center;
+  color:var(--ink);font-size:.9rem;
+  box-shadow:0 0 0 0 rgba(201,146,43,.5);
+  animation:icoPulse 3s infinite;
+}
+@keyframes icoPulse{
+  0%,100%{box-shadow:0 0 0 0 rgba(201,146,43,.4);}
+  50%{box-shadow:0 0 0 8px rgba(201,146,43,0);}
+}
+.brand em{color:var(--gold);font-style:normal;}
+.nav-links{display:flex;align-items:center;gap:36px;}
+.nav-link{
+  color:rgba(255,255,255,.55);font-size:.82rem;
+  font-weight:500;letter-spacing:.3px;
+  position:relative;transition:color .25s;
+}
+.nav-link::after{
+  content:'';position:absolute;left:0;bottom:-3px;
+  width:100%;height:1px;background:var(--gold);
+  transform:scaleX(0);transform-origin:left;
+  transition:transform .3s;
+}
+.nav-link:hover{color:var(--white);}
+.nav-link:hover::after{transform:scaleX(1);}
+.nav-cta{
+  background:var(--gold);color:var(--ink);
+  font-family:'Syne',sans-serif;font-weight:700;font-size:.78rem;
+  text-transform:uppercase;letter-spacing:.5px;
+  padding:10px 22px;border-radius:100px;
+  border:none;cursor:pointer;
+  overflow:hidden;position:relative;
+  transition:background .25s,transform .2s,box-shadow .25s;
+}
+.nav-cta::before{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(110deg,transparent 25%,rgba(255,255,255,.28) 50%,transparent 75%);
+  transform:translateX(-100%);transition:transform .5s;
+}
+.nav-cta:hover::before{transform:translateX(100%);}
+.nav-cta:hover{background:var(--gold-l);transform:translateY(-1px);box-shadow:0 6px 20px rgba(201,146,43,.35);}
+ 
+/* hamburger */
+.hbg{
+  display:none;flex-direction:column;gap:5px;
+  background:none;border:none;cursor:pointer;padding:6px;z-index:410;
+}
+.hbg span{
+  display:block;width:22px;height:2px;
+  background:var(--white);border-radius:2px;
+  transition:transform .3s,opacity .3s,width .3s;
+}
+.hbg.open span:nth-child(1){transform:translateY(7px) rotate(45deg);}
+.hbg.open span:nth-child(2){opacity:0;width:0;}
+.hbg.open span:nth-child(3){transform:translateY(-7px) rotate(-45deg);}
+ 
+/* drawer */
+.drawer{
+  display:none;position:fixed;inset:0;z-index:405;
+  background:rgba(10,12,16,.98);backdrop-filter:blur(20px);
+  flex-direction:column;align-items:center;justify-content:center;
+  gap:40px;opacity:0;pointer-events:none;
+  transition:opacity .35s;
+}
+.drawer.open{opacity:1;pointer-events:all;}
+.drawer a{
+  font-family:'Syne',sans-serif;font-size:2rem;font-weight:700;
+  color:rgba(255,255,255,.65);transition:color .25s,transform .3s;
+  transform:translateX(-20px);
+}
+.drawer.open a{transform:translateX(0);}
+.drawer a:hover{color:var(--gold);}
+.drawer .d-cta{
+  background:var(--gold)!important;color:var(--ink)!important;
+  font-size:1rem!important;padding:14px 38px;border-radius:100px;
+  transform:none!important;
+}
+ 
+/* ════════════════════════════════════════
+   HERO
+════════════════════════════════════════ */
+.hero{
+  min-height:100vh;
+  background:linear-gradient(145deg,#060810 0%,#0c1020 55%,#101528 100%);
+  padding:0 var(--r);
+  display:flex;align-items:center;
+  position:relative;overflow:hidden;
+}
+/* Grid decorativo */
+.hero-grid-bg{
+  position:absolute;inset:0;pointer-events:none;
+  background-image:
+    linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px);
+  background-size:72px 72px;
+  mask-image:radial-gradient(ellipse 80% 80% at 50% 50%,black 40%,transparent 100%);
+}
+/* Glow orbs */
+.hero-orb{
+  position:absolute;border-radius:50%;pointer-events:none;
+  filter:blur(80px);
+}
+.hero-orb-1{
+  width:55vw;height:55vw;top:-20%;left:-15%;
+  background:radial-gradient(circle,rgba(201,146,43,.09) 0%,transparent 70%);
+  animation:orb1 9s ease-in-out infinite alternate;
+}
+.hero-orb-2{
+  width:40vw;height:40vw;bottom:-20%;right:-10%;
+  background:radial-gradient(circle,rgba(0,196,170,.06) 0%,transparent 70%);
+  animation:orb2 12s ease-in-out infinite alternate;
+}
+@keyframes orb1{0%{transform:translate(0,0) scale(1);}100%{transform:translate(40px,-50px) scale(1.1);}}
+@keyframes orb2{0%{transform:translate(0,0);}100%{transform:translate(-30px,40px) scale(1.08);}}
+ 
+.hero-inner{
+  max-width:1160px;margin:0 auto;width:100%;
+  display:grid;grid-template-columns:1fr 1fr;
+  gap:64px;align-items:center;
+  padding:130px 0 90px;
+  position:relative;z-index:2;
+}
+/* eyebrow */
+.eyebrow{
+  display:inline-flex;align-items:center;gap:10px;
+  background:rgba(201,146,43,.08);
+  border:1px solid rgba(201,146,43,.22);
+  color:var(--gold-l);
+  font-size:.7rem;font-weight:600;letter-spacing:2.5px;text-transform:uppercase;
+  padding:7px 16px;border-radius:100px;margin-bottom:26px;
+  opacity:0; /* GSAP will animate */
+}
+.eyebrow .pulse-dot{
+  width:6px;height:6px;border-radius:50%;background:var(--gold);
+  animation:pdot 2s ease-in-out infinite;
+}
+@keyframes pdot{0%,100%{opacity:1;transform:scale(1);}50%{opacity:.3;transform:scale(.7);}}
+ 
+.hero-title{
+  font-size:clamp(2.6rem,5.2vw,4.5rem);
+  font-weight:800;line-height:1.03;
+  letter-spacing:-2.5px;color:var(--white);
+  margin-bottom:22px;
+  overflow:hidden;
+}
+.hero-title em{font-style:normal;color:var(--gold);}
+.line-wrap{overflow:hidden;display:block;}/* each line wraps for slide-up */
+.hero-sub{
+  color:rgba(255,255,255,.45);font-size:1.04rem;
+  line-height:1.78;max-width:470px;margin-bottom:42px;
+  opacity:0;
+}
+.hero-btns{display:flex;gap:14px;flex-wrap:wrap;opacity:0;}
+ 
+.btn-gold{
+  display:inline-flex;align-items:center;gap:9px;
+  background:var(--gold);color:var(--ink);
+  font-family:'Syne',sans-serif;font-weight:700;font-size:.86rem;
+  text-transform:uppercase;letter-spacing:.5px;
+  padding:14px 28px;border-radius:100px;border:none;cursor:pointer;
+  position:relative;overflow:hidden;transition:background .25s,transform .25s,box-shadow .25s;
+}
+.btn-gold::before{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(110deg,transparent 25%,rgba(255,255,255,.3) 50%,transparent 75%);
+  transform:translateX(-100%);transition:transform .55s;
+}
+.btn-gold:hover::before{transform:translateX(100%);}
+.btn-gold:hover{background:var(--gold-l);transform:translateY(-3px);box-shadow:0 12px 30px rgba(201,146,43,.38);}
+ 
+.btn-ghost{
+  display:inline-flex;align-items:center;gap:9px;
+  background:transparent;color:rgba(255,255,255,.75);
+  font-family:'Syne',sans-serif;font-weight:600;font-size:.86rem;
+  padding:14px 28px;border-radius:100px;
+  border:1px solid rgba(255,255,255,.16);cursor:pointer;
+  transition:all .25s;
+}
+.btn-ghost:hover{border-color:rgba(255,255,255,.45);color:var(--white);transform:translateY(-2px);}
+ 
+/* Hero visual */
+.hero-visual{position:relative;opacity:0;}
+.hero-photo{
+  border-radius:26px;overflow:hidden;
+  height:460px;position:relative;
+}
+.hero-photo img{width:100%;height:100%;object-fit:cover;filter:brightness(.75);}
+.hero-photo::after{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(to top,rgba(10,12,16,.75) 0%,transparent 55%);
+}
+/* Floating frame */
+.h-frame{
+  position:absolute;top:-12px;right:-12px;
+  width:calc(100% - 16px);height:calc(100% - 16px);
+  border:1.5px solid rgba(201,146,43,.18);
+  border-radius:26px;pointer-events:none;
+  animation:framePulse 5s ease-in-out infinite;
+}
+@keyframes framePulse{
+  0%,100%{opacity:.5;}50%{opacity:1;transform:translate(-2px,2px);}
+}
+/* Badge bottom */
+.h-badge{
+  position:absolute;bottom:20px;left:20px;z-index:3;
+  background:rgba(10,12,16,.9);
+  border:1px solid rgba(201,146,43,.25);
+  border-radius:14px;padding:14px 18px;backdrop-filter:blur(8px);
+}
+.h-badge p{color:rgba(255,255,255,.4);font-size:.65rem;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:3px;}
+.h-badge strong{color:var(--gold);font-family:'Syne',sans-serif;font-size:1.05rem;}
+/* Badge float top */
+.h-badge2{
+  position:absolute;top:18px;right:-16px;z-index:5;
+  background:var(--gold);color:var(--ink);
+  border-radius:14px;padding:11px 16px;
+  font-family:'Syne',sans-serif;font-weight:800;font-size:.75rem;
+  letter-spacing:.3px;text-transform:uppercase;
+  box-shadow:0 8px 24px rgba(201,146,43,.4);
+  animation:floatY 3.5s ease-in-out infinite;
+}
+@keyframes floatY{0%,100%{transform:translateY(0);}50%{transform:translateY(-9px);}}
+ 
+/* scroll hint */
+.scroll-hint{
+  position:absolute;bottom:32px;left:50%;transform:translateX(-50%);
+  z-index:3;display:flex;flex-direction:column;align-items:center;gap:8px;
+  color:rgba(255,255,255,.25);font-size:.65rem;letter-spacing:2.5px;text-transform:uppercase;
+  opacity:0;
+}
+.scroll-mouse{
+  width:22px;height:34px;border:1.5px solid rgba(255,255,255,.18);
+  border-radius:100px;display:flex;align-items:flex-start;
+  justify-content:center;padding-top:6px;
+}
+.scroll-dot{
+  width:3px;height:3px;background:var(--gold);border-radius:50%;
+  animation:sd 2s ease-in-out infinite;
+}
+@keyframes sd{0%{transform:translateY(0);opacity:1;}100%{transform:translateY(12px);opacity:0;}}
+ 
+/* ════════════════════════════════════════
+   STATS BAR
+════════════════════════════════════════ */
+.stats{
+  background:var(--ink);
+  border-top:1px solid rgba(201,146,43,.1);
+  padding:0 var(--r);
+}
+.stats-inner{
+  max-width:1160px;margin:0 auto;
+  display:grid;grid-template-columns:repeat(4,1fr);
+}
+.stat{
+  padding:32px 20px;text-align:center;position:relative;
+  border-right:1px solid rgba(255,255,255,.05);
+  transition:background .3s;
+}
+.stat:last-child{border-right:none;}
+.stat:hover{background:rgba(201,146,43,.04);}
+.stat-num{
+  display:block;font-size:2.4rem;font-weight:800;
+  color:var(--gold);letter-spacing:-1px;
+  transform:translateY(20px);opacity:0; /* GSAP */
+}
+.stat-lbl{color:rgba(255,255,255,.3);font-size:.74rem;letter-spacing:.5px;margin-top:4px;}
+ 
+/* ════════════════════════════════════════
+   SECTION COMMONS
+════════════════════════════════════════ */
+section{padding:100px var(--r);}
+.s-inner{max-width:1160px;margin:0 auto;}
+.s-label{
+  display:inline-flex;align-items:center;gap:10px;
+  font-size:.68rem;font-weight:700;letter-spacing:2.5px;
+  text-transform:uppercase;color:var(--gold);margin-bottom:14px;
+}
+.s-label::before{content:'';width:22px;height:2px;background:var(--gold);border-radius:2px;}
+.s-h{font-size:clamp(1.9rem,3.2vw,2.7rem);font-weight:800;letter-spacing:-.5px;line-height:1.1;}
+.s-sub{color:var(--muted);font-size:.98rem;line-height:1.75;margin-top:10px;max-width:520px;}
+ 
+/* GSAP hidden states for scroll reveals */
+.g-fade{opacity:0;transform:translateY(36px);}
+.g-left{opacity:0;transform:translateX(-40px);}
+.g-right{opacity:0;transform:translateX(40px);}
+.g-scale{opacity:0;transform:scale(.92);}
+ 
+/* ════════════════════════════════════════
+   FLOTA
+════════════════════════════════════════ */
+#flota{background:var(--white);}
+.fleet-head{
+  display:flex;justify-content:space-between;
+  align-items:flex-end;margin-bottom:52px;gap:20px;
+}
+.fleet-grid{display:grid;grid-template-columns:1fr 1fr;gap:28px;}
+.fleet-card{
+  border-radius:24px;overflow:hidden;
+  border:1px solid rgba(0,0,0,.06);
+  background:var(--off);
+  position:relative;
+  transition:transform .45s cubic-bezier(.23,1,.32,1),box-shadow .45s;
+}
+.fleet-card:hover{transform:translateY(-10px);box-shadow:0 28px 56px rgba(0,0,0,.1);}
+.fc-img{height:240px;overflow:hidden;position:relative;}
+.fc-img img{width:100%;height:100%;object-fit:cover;transition:transform .65s cubic-bezier(.23,1,.32,1);}
+.fleet-card:hover .fc-img img{transform:scale(1.07);}
+.fc-num{
+  position:absolute;bottom:8px;right:14px;
+  font-family:'Syne',sans-serif;font-size:6rem;font-weight:800;
+  color:rgba(255,255,255,.1);line-height:1;letter-spacing:-6px;
+  pointer-events:none;
+}
+.fc-body{padding:28px 30px;}
+.fc-tag{
+  display:inline-block;font-size:.66rem;font-weight:700;
+  letter-spacing:1.5px;text-transform:uppercase;
+  padding:5px 13px;border-radius:100px;margin-bottom:12px;
+}
+.fc-tag.prem{background:rgba(201,146,43,.1);color:var(--gold);border:1px solid rgba(201,146,43,.2);}
+.fc-tag.std{background:rgba(0,0,0,.05);color:var(--muted);border:1px solid rgba(0,0,0,.06);}
+.fc-card-h{font-size:1.4rem;font-weight:800;color:var(--ink);margin-bottom:8px;}
+.specs{display:flex;gap:14px;flex-wrap:wrap;margin:14px 0;}
+.spec{display:flex;align-items:center;gap:6px;font-size:.78rem;color:var(--muted);}
+.spec i{color:var(--cyan);}
+.fc-body p{color:var(--muted);font-size:.88rem;line-height:1.65;}
+.fc-cta{
+  display:inline-flex;align-items:center;gap:8px;
+  color:var(--gold);font-size:.82rem;font-weight:600;
+  margin-top:18px;background:none;border:none;cursor:pointer;padding:0;
+  transition:gap .25s,color .25s;
+}
+.fc-cta:hover{gap:14px;color:var(--gold-l);}
+ 
+/* ════════════════════════════════════════
+   DESTINOS
+════════════════════════════════════════ */
+#destinos{background:var(--off);}
+.dest-head{
+  display:grid;grid-template-columns:1fr 1fr;
+  gap:40px;align-items:end;margin-bottom:48px;
+}
+.dest-grid{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  grid-template-rows:auto auto;
+  gap:18px;
+}
+.dc{
+  border-radius:22px;overflow:hidden;
+  position:relative;cursor:pointer;height:300px;
+  background:#1a1d26; /* fondo oscuro mientras carga la imagen */
+  transition:transform .45s cubic-bezier(.23,1,.32,1),box-shadow .45s;
+}
+.dc.big{grid-column:span 2;height:360px;}
+.dc img{
+  width:100%;height:100%;object-fit:cover;
+  transition:transform .65s cubic-bezier(.23,1,.32,1);
+}
+.dc:hover{transform:translateY(-8px);box-shadow:0 28px 52px rgba(0,0,0,.2);}
+.dc:hover img{transform:scale(1.1);}
+.dc-ov{
+  position:absolute;inset:0;
+  background:linear-gradient(to top,rgba(10,12,16,.95) 0%,rgba(10,12,16,.35) 45%,transparent 100%);
+  transition:opacity .4s;
+}
+.dc:hover .dc-ov{opacity:.8;}
+/* sweep line */
+.dc-line{
+  position:absolute;bottom:0;left:0;right:0;height:3px;
+  background:linear-gradient(90deg,transparent,var(--gold),transparent);
+  transform:scaleX(0);transform-origin:center;
+  transition:transform .45s;
+}
+.dc:hover .dc-line{transform:scaleX(1);}
+.dc-content{position:absolute;bottom:0;left:0;right:0;padding:24px;}
+.dc-tag{
+  display:inline-block;font-size:.63rem;font-weight:700;
+  letter-spacing:1.5px;text-transform:uppercase;
+  color:var(--cyan);border:1px solid rgba(0,196,170,.35);
+  padding:4px 10px;border-radius:100px;
+  background:rgba(0,196,170,.08);margin-bottom:8px;
+}
+.dc h3{font-size:1.1rem;font-weight:700;color:var(--white);}
+.dc-badge{
+  position:absolute;top:14px;right:14px;
+  background:rgba(201,146,43,.88);color:var(--ink);
+  font-size:.62rem;font-weight:700;letter-spacing:.8px;text-transform:uppercase;
+  padding:5px 11px;border-radius:100px;
+  transition:background .25s,transform .25s;
+}
+.dc:hover .dc-badge{background:var(--gold);transform:scale(1.06);}
+ 
+/* ════════════════════════════════════════
+   TESTIMONIAL
+════════════════════════════════════════ */
+.testi{
+  background:var(--ink);padding:88px var(--r);
+  position:relative;overflow:hidden;
+}
+.testi-deco{
+  position:absolute;top:-60px;left:2%;
+  font-family:'Syne',sans-serif;font-size:26rem;font-weight:800;
+  color:rgba(201,146,43,.03);line-height:1;pointer-events:none;
+  user-select:none;
+}
+.testi-inner{
+  max-width:820px;margin:0 auto;
+  text-align:center;position:relative;z-index:1;
+}
+.testi-stars{display:flex;gap:7px;justify-content:center;margin-bottom:24px;}
+.testi-stars i{color:var(--gold);font-size:1rem;}
+.testi-q{
+  font-family:'Syne',sans-serif;
+  font-size:clamp(1.15rem,2.4vw,1.65rem);
+  font-weight:600;color:var(--white);line-height:1.55;margin-bottom:28px;
+}
+.testi-auth{color:var(--muted);font-size:.84rem;}
+.testi-auth span{color:var(--gold-l);}
+ 
+/* ════════════════════════════════════════
+   COTIZAR
+════════════════════════════════════════ */
+#cotizar{
+  background:var(--ink2);
+  position:relative;overflow:hidden;
+}
+#cotizar::before{
+  content:'';position:absolute;top:-30%;right:-10%;
+  width:700px;height:700px;
+  background:radial-gradient(circle,rgba(201,146,43,.055) 0%,transparent 70%);
+  border-radius:50%;pointer-events:none;
+}
+#cotizar::after{
+  content:'';position:absolute;bottom:-30%;left:-10%;
+  width:500px;height:500px;
+  background:radial-gradient(circle,rgba(0,196,170,.03) 0%,transparent 70%);
+  border-radius:50%;pointer-events:none;
+}
+.cot-grid{
+  display:grid;grid-template-columns:1fr 1.15fr;
+  gap:80px;align-items:start;
+  max-width:1160px;margin:0 auto;
+  position:relative;z-index:1;
+}
+.cot-left .s-h{color:var(--white);}
+.cot-left .s-sub{color:rgba(255,255,255,.38);}
+.perks{margin-top:44px;display:flex;flex-direction:column;gap:18px;}
+.perk{display:flex;align-items:flex-start;gap:14px;}
+.perk-ico{
+  width:42px;height:42px;min-width:42px;border-radius:12px;
+  background:rgba(201,146,43,.08);border:1px solid rgba(201,146,43,.18);
+  display:flex;align-items:center;justify-content:center;
+  color:var(--gold);font-size:.9rem;
+  transition:background .3s,transform .3s;
+}
+.perk:hover .perk-ico{background:rgba(201,146,43,.16);transform:scale(1.08);}
+.perk-txt strong{display:block;color:var(--white);font-size:.88rem;margin-bottom:2px;}
+.perk-txt span{color:rgba(255,255,255,.3);font-size:.78rem;}
+ 
+/* form card */
+.form-card{
+  background:rgba(255,255,255,.03);
+  border:1px solid rgba(255,255,255,.07);
+  border-radius:28px;padding:42px;
+  backdrop-filter:blur(10px);
+  position:relative;overflow:hidden;
+}
+.form-card::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,transparent,var(--gold),transparent);
+}
+.fg{margin-bottom:22px;}
+.fg label{
+  display:block;font-size:.7rem;font-weight:600;
+  letter-spacing:1.5px;text-transform:uppercase;
+  color:rgba(255,255,255,.35);margin-bottom:8px;
+}
+.fg input,.fg select{
+  width:100%;background:rgba(255,255,255,.045);
+  border:1px solid rgba(255,255,255,.09);
+  border-radius:14px;padding:14px 16px;
+  color:var(--white);font-family:'Inter',sans-serif;font-size:.94rem;
+  outline:none;-webkit-appearance:none;
+  transition:border-color .25s,background .25s,box-shadow .25s;
+}
+.fg input::placeholder{color:rgba(255,255,255,.18);}
+.fg select option{background:var(--ink2);}
+.fg input:focus,.fg select:focus{
+  border-color:rgba(201,146,43,.55);
+  background:rgba(255,255,255,.07);
+  box-shadow:0 0 0 3px rgba(201,146,43,.08);
+}
+.fg-row{display:grid;grid-template-columns:1fr 1fr;gap:18px;}
+.btn-submit{
+  width:100%;background:var(--gold);color:var(--ink);
+  font-family:'Syne',sans-serif;font-weight:800;font-size:.94rem;
+  text-transform:uppercase;letter-spacing:.5px;
+  padding:17px;border-radius:100px;border:none;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;gap:10px;
+  position:relative;overflow:hidden;
+  transition:background .25s,transform .25s,box-shadow .25s;
+  margin-top:10px;
+}
+.btn-submit::before{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(110deg,transparent 25%,rgba(255,255,255,.28) 50%,transparent 75%);
+  transform:translateX(-100%);transition:transform .55s;
+}
+.btn-submit:hover::before{transform:translateX(100%);}
+.btn-submit:hover{background:var(--gold-l);transform:translateY(-2px);box-shadow:0 10px 28px rgba(201,146,43,.38);}
+ 
+/* ════════════════════════════════════════
+   MODALES
+════════════════════════════════════════ */
+.moverlay{
+  display:none;position:fixed;inset:0;z-index:800;
+  background:rgba(0,0,0,.85);backdrop-filter:blur(10px);
+  align-items:center;justify-content:center;
+  padding:16px;overflow-y:auto;
+}
+.moverlay.active{display:flex;}
+.mbox{
+  background:var(--white);border-radius:28px;
+  max-width:680px;width:100%;margin:auto;
+  position:relative;
+  animation:mboxIn .4s cubic-bezier(.23,1,.32,1);
+}
+@keyframes mboxIn{
+  from{opacity:0;transform:translateY(44px) scale(.94);}
+  to{opacity:1;transform:translateY(0) scale(1);}
+}
+.mclose{
+  position:absolute;top:14px;right:14px;z-index:10;
+  background:rgba(0,0,0,.45);border:none;border-radius:50%;
+  width:38px;height:38px;color:var(--white);font-size:1rem;
+  cursor:pointer;display:flex;align-items:center;justify-content:center;
+  transition:background .2s,transform .25s;
+}
+.mclose:hover{background:rgba(0,0,0,.75);transform:rotate(90deg);}
+.mgallery{
+  position:relative;height:310px;
+  overflow:hidden;border-radius:22px 22px 0 0;
+}
+.mgallery img{
+  position:absolute;inset:0;width:100%;height:100%;
+  object-fit:cover;opacity:0;transition:opacity .5s;
+}
+.mgallery img.on{opacity:1;z-index:2;}
+.mgallery{background:#1a1d26;}
+.gnav{
+  position:absolute;bottom:14px;left:50%;transform:translateX(-50%);
+  display:flex;gap:6px;z-index:5;
+}
+.gdot{
+  width:8px;height:8px;border-radius:50%;
+  background:rgba(255,255,255,.3);border:none;cursor:pointer;
+  transition:background .25s,width .25s,border-radius .25s;padding:0;
+}
+.gdot.on{background:var(--gold);width:22px;border-radius:4px;}
+.garr{
+  position:absolute;top:50%;transform:translateY(-50%);z-index:5;
+  background:rgba(0,0,0,.3);border:none;color:var(--white);
+  width:38px;height:38px;border-radius:50%;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  transition:background .2s,transform .2s;backdrop-filter:blur(4px);
+}
+.garr:hover{background:rgba(0,0,0,.7);}
+.garr.prev{left:12px;}
+.garr.next{right:12px;}
+.mbody{padding:28px 32px 32px;}
+.m-tag{
+  display:inline-block;font-size:.66rem;font-weight:700;
+  letter-spacing:1.5px;text-transform:uppercase;
+  color:var(--cyan);border:1px solid rgba(0,196,170,.3);
+  background:rgba(0,196,170,.06);
+  padding:4px 12px;border-radius:100px;margin-bottom:14px;
+}
+.mbox h2{font-size:1.55rem;font-weight:800;color:var(--ink);margin-bottom:10px;line-height:1.2;}
+.mdesc{color:var(--muted);font-size:.9rem;line-height:1.7;margin-bottom:20px;}
+.mlegend{
+  background:var(--off);border-left:4px solid var(--gold);
+  border-radius:3px 14px 14px 3px;
+  padding:18px 20px;font-style:italic;
+  color:#3a3a3a;font-size:.88rem;line-height:1.75;
+  position:relative;
+}
+.mlegend::before{
+  content:'"';position:absolute;top:-8px;left:12px;
+  font-family:'Syne',sans-serif;font-size:3rem;
+  color:rgba(201,146,43,.18);line-height:1;
+}
+ 
+/* ── Itinerario del tour (timeline) ── */
+.mitin{margin:22px 0 22px;}
+.mitin-head{
+  display:flex;align-items:center;gap:9px;
+  font-family:'Syne',sans-serif;font-weight:700;font-size:.95rem;
+  color:var(--ink);margin-bottom:16px;
+  text-transform:uppercase;letter-spacing:.5px;
+}
+.mitin-head i{color:var(--gold);}
+.mitin-list{list-style:none;}
+.mitin-item{
+  display:flex;gap:14px;padding:0 0 18px;position:relative;
+}
+.mitin-item::before{
+  content:'';position:absolute;left:13px;top:30px;bottom:-2px;
+  width:2px;background:linear-gradient(var(--gold),rgba(201,146,43,.12));
+}
+.mitin-item:last-child{padding-bottom:0;}
+.mitin-item:last-child::before{display:none;}
+.mitin-num{
+  min-width:28px;height:28px;border-radius:50%;
+  background:var(--gold);color:var(--ink);
+  font-family:'Syne',sans-serif;font-weight:800;font-size:.8rem;
+  display:flex;align-items:center;justify-content:center;
+  position:relative;z-index:1;
+}
+.mitin-txt{padding-top:3px;}
+.mitin-txt strong{display:block;color:var(--ink);font-size:.92rem;margin-bottom:3px;}
+.mitin-txt span{color:var(--muted);font-size:.84rem;line-height:1.55;}
+.mincl{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;}
+.mincl-chip{
+  display:inline-flex;align-items:center;gap:6px;
+  font-size:.72rem;font-weight:600;color:var(--gold);
+  background:rgba(201,146,43,.08);border:1px solid rgba(201,146,43,.22);
+  padding:6px 13px;border-radius:100px;
+}
+.mincl-chip i{font-size:.7rem;}
+.mlegend-h{
+  display:flex;align-items:center;gap:8px;
+  font-family:'Syne',sans-serif;font-weight:700;font-size:.78rem;
+  text-transform:uppercase;letter-spacing:1.2px;
+  color:var(--gold);margin-bottom:10px;
+}
+ 
+/* ── Botón GPS en formulario ── */
+.gps-row{display:flex;gap:10px;align-items:stretch;}
+.gps-row input{flex:1;}
+.btn-gps{
+  background:rgba(0,196,170,.12);
+  border:1px solid rgba(0,196,170,.4);
+  color:var(--cyan);border-radius:14px;
+  padding:0 16px;cursor:pointer;font-size:.92rem;
+  display:flex;align-items:center;gap:7px;white-space:nowrap;
+  font-family:'Inter',sans-serif;font-weight:600;
+  transition:background .25s,border-color .25s,color .25s;
+}
+.btn-gps:hover{background:rgba(0,196,170,.22);border-color:rgba(0,196,170,.7);}
+.btn-gps.ok{background:var(--cyan);color:var(--ink);border-color:var(--cyan);}
+.gps-note{
+  font-size:.72rem;color:rgba(255,255,255,.32);
+  margin-top:9px;display:flex;align-items:center;gap:7px;line-height:1.4;
+}
+.gps-note i{color:var(--cyan);}
+ 
+/* ════════════════════════════════════════
+   FOOTER
+════════════════════════════════════════ */
+footer{
+  background:var(--ink);
+  border-top:1px solid rgba(201,146,43,.12);
+  padding:52px var(--r) 30px;
+}
+.ft-inner{
+  max-width:1160px;margin:0 auto;
+  display:flex;justify-content:space-between;align-items:center;
+  flex-wrap:wrap;gap:24px;
+}
+.ft-brand{color:var(--white);font-size:1.1rem;font-weight:800;}
+.ft-brand span{color:var(--gold);}
+.ft-links{display:flex;gap:28px;}
+.ft-links a{
+  color:rgba(255,255,255,.28);font-size:.8rem;
+  text-decoration:none;transition:color .2s;
+}
+.ft-links a:hover{color:rgba(255,255,255,.7);}
+.ft-copy{
+  width:100%;text-align:center;
+  color:rgba(255,255,255,.15);font-size:.76rem;
+  padding-top:22px;
+  border-top:1px solid rgba(255,255,255,.04);
+  margin-top:6px;
+}
+ 
+/* ════════════════════════════════════════
+   WA FLOAT
+════════════════════════════════════════ */
+.wa{
+  position:fixed;bottom:26px;right:26px;z-index:500;
+  width:60px;height:60px;border-radius:50%;
+  background:#25D366;color:var(--white);
+  display:flex;align-items:center;justify-content:center;
+  font-size:27px;text-decoration:none;
+  box-shadow:0 6px 24px rgba(37,211,102,.45);
+  transition:transform .25s,box-shadow .25s;
+}
+.wa:hover{transform:scale(1.1);box-shadow:0 10px 32px rgba(37,211,102,.6);}
+.wa::before{
+  content:'';position:absolute;inset:0;border-radius:50%;
+  background:#25D366;opacity:.4;
+  animation:wap 2.5s infinite;
+}
+@keyframes wap{0%{transform:scale(1);opacity:.4;}100%{transform:scale(1.65);opacity:0;}}
+.wa-tip{
+  position:absolute;right:72px;
+  background:rgba(10,12,16,.92);color:var(--white);
+  font-size:.76rem;font-weight:500;white-space:nowrap;
+  padding:8px 14px;border-radius:10px;
+  opacity:0;pointer-events:none;transition:opacity .25s;
+}
+.wa:hover .wa-tip{opacity:1;}
+.wa-tip::after{
+  content:'';position:absolute;right:-5px;top:50%;
+  transform:translateY(-50%);
+  border:5px solid transparent;
+  border-left-color:rgba(10,12,16,.92);
+}
+ 
+/* ════════════════════════════════════════
+   SCROLLBAR
+════════════════════════════════════════ */
+::-webkit-scrollbar{width:5px;}
+::-webkit-scrollbar-track{background:var(--ink);}
+::-webkit-scrollbar-thumb{background:var(--gold);border-radius:3px;}
+ 
+/* ════════════════════════════════════════
+   RESPONSIVE
+════════════════════════════════════════ */
+/* Hamburger — base hidden */
+.hbg{display:none;}
+.drawer{display:none;}
+ 
+/* ── Tablet landscape / small laptop ≤ 1024px ── */
+@media(max-width:1024px){
+  .hero-inner{gap:44px;padding:120px 0 80px;}
+  .hero-photo{height:400px;}
+  .fleet-grid{gap:20px;}
+  .dest-grid{grid-template-columns:repeat(2,1fr);}
+  .dc.big{grid-column:span 2;height:300px;}
+  .dc{height:240px;}
+  .cot-grid{gap:52px;}
+}
+ 
+/* ── Tablet portrait ≤ 768px ── */
+@media(max-width:768px){
+  /* hide cursor on touch */
+  #cur,#cur-ring{display:none;}
+ 
+  /* nav */
+  nav{height:60px;padding:0 5%;}
+  .nav-links,.nav-cta{display:none;}
+  .hbg{display:flex;}
+  .drawer{display:flex;}
+ 
+  /* hero */
+  .hero{padding:0 5%;min-height:auto;}
+  .hero-inner{
+    grid-template-columns:1fr;gap:28px;
+    padding:96px 0 56px;text-align:center;
+  }
+  .eyebrow{margin:0 auto 20px;}
+  .hero-sub{margin:0 auto 36px;font-size:.96rem;}
+  .hero-btns{justify-content:center;}
+  .hero-visual{order:-1;}
+  .hero-photo{height:240px;border-radius:20px;}
+  .h-frame{display:none;}
+  .h-badge2{top:12px;right:-8px;font-size:.68rem;padding:9px 13px;}
+  .scroll-hint{display:none;}
+  .hero-orb-1,.hero-orb-2{display:none;}
+ 
+  /* stats */
+  .stats-inner{grid-template-columns:repeat(2,1fr);}
+  .stat{border-right:none;border-bottom:1px solid rgba(255,255,255,.05);padding:22px 14px;}
+  .stat:nth-child(3),.stat:nth-child(4){border-bottom:none;}
+  .stat-num{font-size:2rem;}
+ 
+  /* sections */
+  section{padding:64px 5%;}
+  .s-h{font-size:clamp(1.65rem,5vw,2.2rem);}
+ 
+  /* fleet */
+  .fleet-head{flex-direction:column;align-items:flex-start;gap:14px;}
+  .fleet-head .btn-gold{width:100%;justify-content:center;}
+  .fleet-grid{grid-template-columns:1fr;gap:18px;}
+  .fc-img{height:200px;}
+ 
+  /* destinos */
+  .dest-head{grid-template-columns:1fr;gap:14px;margin-bottom:28px;}
+  .dest-grid{grid-template-columns:1fr 1fr;gap:12px;}
+  .dc.big{grid-column:span 2;height:240px;}
+  .dc{height:200px;}
+ 
+  /* cotizar */
+  .cot-grid{grid-template-columns:1fr;gap:36px;}
+  .form-card{padding:26px 22px;}
+  .perks{display:none;}
+ 
+  /* testi */
+  .testi-deco{display:none;}
+  .testi-q{font-size:1.1rem;}
+ 
+  /* modales */
+  .mgallery{height:230px;}
+  .mbody{padding:22px 22px 26px;}
+  .mbox h2{font-size:1.25rem;}
+ 
+  /* footer */
+  .ft-inner{flex-direction:column;align-items:center;text-align:center;gap:14px;}
+  .ft-links{flex-wrap:wrap;justify-content:center;gap:14px;}
+  footer{padding:36px 5% 22px;}
+ 
+  .wa{width:54px;height:54px;font-size:24px;bottom:18px;right:18px;}
+  .wa-tip{display:none;}
+}
+ 
+/* ── Mobile ≤ 480px ── */
+@media(max-width:480px){
+  nav{height:56px;padding:0 4%;}
+  .brand{font-size:1.1rem;}
+  .brand-ico{width:30px;height:30px;border-radius:8px;font-size:.78rem;}
+ 
+  .hero-inner{padding:86px 0 48px;gap:22px;}
+  .eyebrow{font-size:.63rem;padding:6px 12px;}
+  .hero-title{font-size:clamp(1.85rem,9.5vw,2.6rem);}
+  .hero-sub{font-size:.88rem;}
+  .hero-btns{flex-direction:column;}
+  .hero-btns a,.hero-btns button{width:100%;justify-content:center;}
+  .hero-photo{height:200px;border-radius:16px;}
+  .h-badge{padding:10px 14px;}
+  .h-badge strong{font-size:.95rem;}
+ 
+  .stats-inner{grid-template-columns:repeat(2,1fr);}
+  .stat-num{font-size:1.8rem;}
+ 
+  section{padding:50px 4%;}
+ 
+  .dest-grid{grid-template-columns:1fr;gap:10px;}
+  .dc,.dc.big{grid-column:span 1;height:200px;}
+ 
+  .fg-row{grid-template-columns:1fr;}
+  .form-card{padding:20px 16px;border-radius:20px;}
+ 
+  .moverlay{padding:10px;}
+  .mgallery{height:195px;}
+  .mbody{padding:18px 18px 22px;}
+  .mbox h2{font-size:1.1rem;}
+  .mdesc{font-size:.84rem;}
+  .mlegend{font-size:.82rem;padding:14px 16px;}
+ 
+  .ft-links{gap:12px;}
+  .drawer a{font-size:1.5rem;}
+}
+ 
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;}
+}
+</style>
+</head>
+<body>
+ 
+<!-- LOADER -->
+<div id="loader">
+  <div class="ld-wordmark">TRANSPORTES <span>LR</span></div>
+  <div class="ld-line" id="ld-line"></div>
+  <div class="ld-pct" id="ld-pct">0%</div>
+</div>
+ 
+<!-- CURSOR -->
+<div id="cur"></div>
+<div id="cur-ring"></div>
+ 
+<!-- PARTICLES -->
+<canvas id="pcv"></canvas>
+ 
+<!-- WA -->
+<a href="https://wa.me/523343194831?text=Hola%20Transportes%20LR,%20me%20interesa%20cotizar." class="wa" target="_blank" aria-label="WhatsApp">
+  <i class="fab fa-whatsapp"></i>
+  <span class="wa-tip">¡Cotiza ya!</span>
+</a>
+ 
+<!-- NAV -->
+<nav id="nav">
+  <a href="#" class="brand">
+    <div class="brand-ico"><i class="fas fa-route"></i></div>
+    TRANSPORTES <em>LR</em>
+  </a>
+  <div class="nav-links">
+    <a href="#flota" class="nav-link">Flota</a>
+    <a href="#destinos" class="nav-link">Destinos</a>
+    <a href="#cotizar" class="nav-link">Cotizar</a>
+  </div>
+  <a href="#cotizar" class="nav-cta">Reservar ahora</a>
+  <button class="hbg" id="hbg" aria-label="Menú">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+ 
+<!-- DRAWER -->
+<div class="drawer" id="drawer">
+  <button style="position:absolute;top:20px;right:20px;background:none;border:none;color:rgba(255,255,255,.5);font-size:1.4rem;cursor:pointer;" id="dclose"><i class="fas fa-times"></i></button>
+  <a href="#flota" class="dl">Flota</a>
+  <a href="#destinos" class="dl">Destinos</a>
+  <a href="#cotizar" class="dl">Cotizar</a>
+  <a href="https://wa.me/523343194831" class="dl d-cta btn-gold" target="_blank" style="font-family:'Syne',sans-serif;font-weight:700;font-size:.88rem;padding:14px 36px;border-radius:100px;"><i class="fab fa-whatsapp"></i> WhatsApp</a>
+</div>
+ 
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-grid-bg"></div>
+  <div class="hero-orb hero-orb-1"></div>
+  <div class="hero-orb hero-orb-2"></div>
+  <div class="hero-inner">
+    <div id="hero-left">
+      <div class="eyebrow" id="hero-eyebrow">
+        <span class="pulse-dot"></span>
+        Clase ejecutiva · Jalisco
+      </div>
+      <h1 class="hero-title" id="hero-title">
+        <span class="line-wrap"><span class="line">Viaja con</span></span>
+        <span class="line-wrap"><em class="line">confort real</em></span>
+        <span class="line-wrap"><span class="line">a otro nivel.</span></span>
+      </h1>
+      <p class="hero-sub" id="hero-sub">Puntualidad impecable, flota premium y rutas en todo México. Traslados que hacen la diferencia desde Guadalajara.</p>
+      <div class="hero-btns" id="hero-btns">
+        <a href="#cotizar" class="btn-gold"><i class="fab fa-whatsapp"></i> Cotizar por WhatsApp</a>
+        <a href="#flota" class="btn-ghost">Ver flota <i class="fas fa-arrow-right"></i></a>
+      </div>
+    </div>
+    <div class="hero-visual" id="hero-visual">
+      <div class="hero-photo">
+        <img src="https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?auto=format&fit=crop&q=80&w=900" alt="Transporte premium">
+        <div class="h-frame"></div>
+        <div class="h-badge">
+          <p>Disponibilidad</p>
+          <strong>Todo el año ✦</strong>
+        </div>
+        <div class="h-badge2"><i class="fas fa-shield-alt"></i> Certificados</div>
+      </div>
+    </div>
+  </div>
+  <div class="scroll-hint" id="scroll-hint">
+    <div class="scroll-mouse"><div class="scroll-dot"></div></div>
+    <span>Desplazar</span>
+  </div>
+</section>
+ 
+<!-- STATS -->
+<div class="stats">
+  <div class="stats-inner">
+    <div class="stat"><span class="stat-num" data-n="500" data-s="+">0</span><div class="stat-lbl">Viajes realizados</div></div>
+    <div class="stat"><span class="stat-num" data-n="6">0</span><div class="stat-lbl">Destinos turísticos</div></div>
+    <div class="stat"><span class="stat-num" data-n="2">0</span><div class="stat-lbl">Unidades de lujo</div></div>
+    <div class="stat"><span class="stat-num" data-n="100" data-s="%">0</span><div class="stat-lbl">Clientes satisfechos</div></div>
+  </div>
+</div>
+ 
+<!-- FLOTA -->
+<section id="flota">
+  <div class="s-inner">
+    <div class="fleet-head">
+      <div class="g-left">
+        <div class="s-label">Nuestra flota</div>
+        <h2 class="s-h">Unidades de confort absoluto</h2>
+        <p class="s-sub">Tecnología y comodidad en cada kilómetro.</p>
+      </div>
+      <a href="#cotizar" class="btn-gold g-right" style="white-space:nowrap;flex-shrink:0;">Ver disponibilidad</a>
+    </div>
+    <div class="fleet-grid">
+      <div class="fleet-card g-scale">
+        <div class="fc-img">
+          <img src="https://images.unsplash.com/photo-1558618666-fcd25c85cd64?auto=format&fit=crop&q=80&w=700" alt="Nissan Urvan">
+          <div class="fc-num">15</div>
+        </div>
+        <div class="fc-body">
+          <span class="fc-tag std">Capacidad estándar</span>
+          <h3 class="fc-card-h">Nissan Urvan</h3>
+          <div class="specs">
+            <span class="spec"><i class="fas fa-users"></i> 15 pasajeros</span>
+            <span class="spec"><i class="fas fa-snowflake"></i> Aire acondicionado</span>
+            <span class="spec"><i class="fas fa-wifi"></i> WiFi a bordo</span>
+          </div>
+          <p>Ideal para grupos familiares, traslados corporativos y eventos locales. Amplio espacio interior con climatización integral.</p>
+          <button class="fc-cta" onclick="document.getElementById('cotizar').scrollIntoView({behavior:'smooth'})">Cotizar esta unidad <i class="fas fa-arrow-right"></i></button>
+        </div>
+      </div>
+      <div class="fleet-card g-scale">
+        <div class="fc-img">
+          <img src="https://images.unsplash.com/photo-1620714223084-8fcacc6dfd8d?auto=format&fit=crop&q=80&w=700" alt="Mercedes Sprinter">
+          <div class="fc-num">20</div>
+        </div>
+        <div class="fc-body">
+          <span class="fc-tag prem">★ Nivel ejecutivo</span>
+          <h3 class="fc-card-h">Mercedes-Benz Sprinter</h3>
+          <div class="specs">
+            <span class="spec"><i class="fas fa-users"></i> 20 pasajeros</span>
+            <span class="spec"><i class="fas fa-tv"></i> Pantallas HD</span>
+            <span class="spec"><i class="fas fa-couch"></i> Asientos premium</span>
+            <span class="spec"><i class="fas fa-usb"></i> USB por asiento</span>
+          </div>
+          <p>El estándar de oro para largas distancias. Doble zona climática, maletero amplio y sistema multimedia de vanguardia.</p>
+          <button class="fc-cta" onclick="document.getElementById('cotizar').scrollIntoView({behavior:'smooth'})">Cotizar esta unidad <i class="fas fa-arrow-right"></i></button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+ 
+<!-- DESTINOS -->
+<section id="destinos">
+  <div class="s-inner">
+    <div class="dest-head">
+      <div class="g-left">
+        <div class="s-label">Destinos</div>
+        <h2 class="s-h">Rutas culturales y paradisíacas</h2>
+      </div>
+      <p class="s-sub g-right">Toca cualquier tarjeta para descubrir el itinerario, la leyenda y la galería de cada destino.</p>
+    </div>
+    <div class="dest-grid">
+      <div class="dc big g-scale" onclick="openM('mazamitla')">
+        <img src="https://www.adondeviajar.es/wp-content/uploads/2022/06/Visita-el-pueblo-magico-de-Mazamitla.jpg" alt="Mazamitla"
+          onerror="this.onerror=null;this.src='https://cdn.pixabay.com/photo/2016/11/29/05/08/architecture-1867748_1280.jpg'">
+        <div class="dc-ov"></div><div class="dc-line"></div>
+        <span class="dc-badge"><i class="fas fa-images"></i> Galería</span>
+        <div class="dc-content"><span class="dc-tag">Sierra mística · Pueblo Mágico</span><h3>Mazamitla, Jal.</h3></div>
+      </div>
+      <div class="dc g-scale" onclick="openM('tapalpa')">
+        <img src="https://panoramex.com/wp-content/uploads/2024/07/Tapalpa_town_things_to_do_Jalisco.jpg" alt="Tapalpa"
+          onerror="this.onerror=null;this.src='https://cdn.pixabay.com/photo/2018/01/12/10/19/fantasy-3078549_1280.jpg'">
+        <div class="dc-ov"></div><div class="dc-line"></div>
+        <span class="dc-badge"><i class="fas fa-images"></i> Galería</span>
+        <div class="dc-content"><span class="dc-tag">Valle megalítico</span><h3>Tapalpa, Jal.</h3></div>
+      </div>
+      <div class="dc g-scale" onclick="openM('sanjuan')">
+        <img src="https://thf.bing.com/th/id/R.4b518f2c15afecf947f3a383bca3f04d?rik=Ul0uHdGkNqB2SA&riu=http%3a%2f%2f2.bp.blogspot.com%2f-e96rx1xIU6U%2fVYsruXq2OEI%2fAAAAAAAABH4%2fkdUBK7yAgVw%2fs1600%2fBASILICA%252BDE%252BSAN%252BJUAN%252BDE%252BLOS%252BLAGOS.jpg&ehk=UYmBRj4%2fzW3qafA30K36iILEvQ6SwcnFm8psqVyXIJ0%3d&risl=&pid=ImgRaw&r=0" alt="San Juan de los Lagos"
+          onerror="this.onerror=null;this.src='https://cdn.pixabay.com/photo/2017/08/06/12/52/woman-2592012_1280.jpg'">
+        <div class="dc-ov"></div><div class="dc-line"></div>
+        <span class="dc-badge"><i class="fas fa-images"></i> Galería</span>
+        <div class="dc-content"><span class="dc-tag">Turismo religioso</span><h3>San Juan de los Lagos</h3></div>
+      </div>
+      <div class="dc g-scale" onclick="openM('guayabitos')">
+        <img src="https://i.pinimg.com/originals/0e/8f/af/0e8fafb270240620de94106104d4f64a.jpg" alt="Rincón de Guayabitos">
+        <div class="dc-ov"></div><div class="dc-line"></div>
+        <span class="dc-badge"><i class="fas fa-images"></i> Galería</span>
+        <div class="dc-content"><span class="dc-tag">Alberca natural</span><h3>Rincón de Guayabitos</h3></div>
+      </div>
+      <div class="dc g-scale" onclick="openM('tequila')">
+        <img src="https://vivetequilajalisco.com/wp-content/uploads/2018/10/Tequila-1900x1080.jpg" alt="Tequila"
+          onerror="this.onerror=null;this.src='https://cdn.pixabay.com/photo/2019/05/07/20/29/agave-4186237_1280.jpg'">
+        <div class="dc-ov"></div><div class="dc-line"></div>
+        <span class="dc-badge"><i class="fas fa-images"></i> Galería</span>
+        <div class="dc-content"><span class="dc-tag">Paisaje agavero UNESCO</span><h3>Ruta del Tequila</h3></div>
+      </div>
+      <div class="dc g-scale" onclick="openM('guadalajara')">
+        <img src="https://ik.imagekit.io/f8xal2viyc0/cities/a-close-up-of-a-yellow-building-description-autom.jpeg_Y0Q7jdbG4.webp" alt="Guadalajara"
+          onerror="this.onerror=null;this.src='https://cdn.pixabay.com/photo/2020/02/08/11/12/guadalajara-4829473_1280.jpg'">
+        <div class="dc-ov"></div><div class="dc-line"></div>
+        <span class="dc-badge"><i class="fas fa-images"></i> Galería</span>
+        <div class="dc-content"><span class="dc-tag">Perla tapatía</span><h3>Local Guadalajara</h3></div>
+      </div>
+    </div>
+  </div>
+</section>
+ 
+<!-- TESTIMONIAL -->
+<div class="testi">
+  <div class="testi-deco">"</div>
+  <div class="testi-inner g-fade">
+    <div class="testi-stars">
+      <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i>
+      <i class="fas fa-star"></i><i class="fas fa-star"></i>
+    </div>
+    <p class="testi-q">"Contratamos el Sprinter para un viaje de empresa a Tequila. Todo impecable: puntualidad total, comodidad de primer nivel y el chofer increíblemente amable. Lo recomendaremos siempre."</p>
+    <p class="testi-auth">—Luis Rodriguez, <span>Trasporte LR · Guadalajara</span></p>
+  </div>
+</div>
+ 
+<!-- COTIZAR -->
+<section id="cotizar">
+  <div class="cot-grid">
+    <div class="cot-left g-left">
+      <div class="s-label" style="color:var(--gold)">Cotización</div>
+      <h2 class="s-h">Solicita tu cotización<br>en 1 minuto</h2>
+      <p class="s-sub">Un asesor te responderá al instante por WhatsApp. Sin compromisos, sin costos ocultos.</p>
+      <div class="perks">
+        <div class="perk">
+          <div class="perk-ico"><i class="fas fa-bolt"></i></div>
+          <div class="perk-txt"><strong>Respuesta inmediata</strong><span>Te contactamos en menos de 10 minutos</span></div>
+        </div>
+        <div class="perk">
+          <div class="perk-ico"><i class="fas fa-tags"></i></div>
+          <div class="perk-txt"><strong>Precios transparentes</strong><span>Sin costos ocultos ni sorpresas al final</span></div>
+        </div>
+        <div class="perk">
+          <div class="perk-ico"><i class="fas fa-shield-alt"></i></div>
+          <div class="perk-txt"><strong>Viaje seguro garantizado</strong><span>Unidades con seguro y operadores certificados</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="g-right">
+      <div class="form-card">
+        <form id="fCot">
+          <div class="fg">
+            <label>Nombre completo</label>
+            <input type="text" id="fnombre" placeholder="Ej. Juan Pérez" required>
+          </div>
+          <div class="fg">
+            <label>Punto de salida (origen)</label>
+            <div class="gps-row">
+              <input type="text" id="fsalida" placeholder="Ej. Av. Vallarta 1234, Guadalajara" required>
+              <button type="button" class="btn-gps" id="gpsBtn"><i class="fas fa-location-crosshairs"></i> GPS</button>
+            </div>
+            <div class="gps-note" id="gpsNote"><i class="fas fa-circle-info"></i> Toca <strong>GPS</strong> para compartir tu ubicación exacta de recolección. Llegará a WhatsApp con un enlace al mapa.</div>
+          </div>
+          <div class="fg-row">
+            <div class="fg">
+              <label>Destino (llegada)</label>
+              <select id="fdestino" required>
+                <option disabled selected value="">Seleccionar...</option>
+                <option>Mazamitla</option>
+                <option>Tapalpa</option>
+                <option>San Juan de los Lagos</option>
+                <option>Rincón de Guayabitos</option>
+                <option>Tequila / Cantaritos El Güero</option>
+                <option>Local Guadalajara</option>
+                <option>Otro destino</option>
+              </select>
+            </div>
+            <div class="fg">
+              <label>Vehículo</label>
+              <select id="funidad" required>
+                <option disabled selected value="">Seleccionar...</option>
+                <option value="Nissan Urvan (15 pasajeros)">Urvan — 15 pax</option>
+                <option value="Mercedes-Benz Sprinter (20 pasajeros)">Sprinter — 20 pax</option>
+              </select>
+            </div>
+          </div>
+          <div class="fg-row">
+            <div class="fg">
+              <label>Fecha de salida</label>
+              <input type="date" id="ffecha" required>
+            </div>
+            <div class="fg">
+              <label>Hora de salida</label>
+              <input type="time" id="fhora" required>
+            </div>
+          </div>
+          <div class="fg-row">
+            <div class="fg">
+              <label>N° de pasajeros</label>
+              <input type="number" id="fpax" placeholder="Ej. 12" min="1" required>
+            </div>
+            <div class="fg">
+              <label>Días de servicio</label>
+              <input type="number" id="fdias" placeholder="Ej. 3" min="1" required>
+            </div>
+          </div>
+          <button type="submit" class="btn-submit"><i class="fab fa-whatsapp"></i> Enviar solicitud por WhatsApp</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+ 
+<!-- FOOTER -->
+<footer>
+  <div class="ft-inner">
+    <div class="ft-brand">TRANSPORTES <span>LR</span></div>
+    <div class="ft-links">
+      <a href="#flota">Flota</a>
+      <a href="#destinos">Destinos</a>
+      <a href="#cotizar">Cotizar</a>
+      <a href="https://wa.me/523343194831" target="_blank">WhatsApp</a>
+    </div>
+    <p class="ft-copy">© 2026 Transportes LR · Logística de transporte turístico ejecutivo · Guadalajara, Jalisco</p>
+  </div>
+</footer>
+ 
+<!-- ════════ MODALES ════════ -->
+<!-- Mazamitla -->
+<div class="moverlay" id="m-mazamitla" onclick="closeM(event)">
+  <div class="mbox">
+    <button class="mclose" onclick="closeById('m-mazamitla')"><i class="fas fa-times"></i></button>
+    <div class="mgallery" id="g-mazamitla">
+      <img src="https://www.sinpostal.com/wp-content/uploads/Mazamitla-SinPostal-13.jpg" class="on" alt="Mazamitla pueblo" onerror="removeGalleryImg(this)">
+      <img src="https://escapadas.mexicodesconocido.com.mx/wp-content/uploads/2020/10/Jalisco_Mazamitla_Calles_BIC-ok.jpg" alt="Mazamitla calles" onerror="removeGalleryImg(this)">
+      <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/c/c2/Mazamitla_Jalisco_Parroquia_San_Cristobal.jpg/1280px-Mazamitla_Jalisco_Parroquia_San_Cristobal.jpg" alt="Parroquia San Cristóbal" onerror="removeGalleryImg(this)">
+      <img src="https://i.pinimg.com/736x/58/c9/f5/58c9f5f40740e90df155d6b77b872328.jpg" alt="Mazamitla cabaña" onerror="removeGalleryImg(this)">
+      <img src="https://thf.bing.com/th/id/R.a922ed3db8fed03afa2b3909a061a006?rik=rcba7bym%2fZeqkA&pid=ImgRaw&r=0" alt="Mazamitla sierra" onerror="removeGalleryImg(this)">
+      <div class="gnav" id="dots-mazamitla"></div>
+      <button class="garr prev" onclick="ga('mazamitla',-1,event)"><i class="fas fa-chevron-left"></i></button>
+      <button class="garr next" onclick="ga('mazamitla',1,event)"><i class="fas fa-chevron-right"></i></button>
+    </div>
+    <div class="mbody">
+      <span class="m-tag">Sierra mística · Pueblo Mágico</span>
+      <h2>Los Guardianes del Bosque</h2>
+      <p class="mdesc">Mazamitla, de origen náhuatl: "Lugar donde se hacen flechas para cazar venados". Enclavado en la Sierra del Tigre a solo 2 horas de Guadalajara, deslumbra con sus calles empedradas, tejados rojos, cascadas y bosques de pino y encino.</p>
+      <div class="mitin">
+        <div class="mitin-head"><i class="fas fa-route"></i> Itinerario del tour</div>
+        <ul class="mitin-list">
+          <li class="mitin-item"><span class="mitin-num">1</span><div class="mitin-txt"><strong>Centro histórico y Parroquia de San Cristóbal</strong><span>Calles empedradas, portales y la plaza principal para tus fotos del recuerdo.</span></div></li>
+          <li class="mitin-item"><span class="mitin-num">2</span><div class="mitin-txt"><strong>Cascada El Salto del Nogal</strong><span>Caminata entre bosque de pino y encino hasta el mirador de la cascada.</span></div></li>
+          <li class="mitin-item"><span class="mitin-num">3</span><div class="mitin-txt"><strong>Zona de cabañas Los Cazos</strong><span>Paseo por el corazón serrano de Mazamitla y sus paisajes de montaña.</span></div></li>
+          <li class="mitin-item"><span class="mitin-num">4</span><div class="mitin-txt"><strong>Tiempo libre y gastronomía</strong><span>Para disfrutar borrego al pastor, café de olla, rompope y artesanías locales.</span></div></li>
+        </ul>
+        <div class="mincl">
+          <span class="mincl-chip"><i class="fas fa-snowflake"></i> Aire acondicionado</span>
+          <span class="mincl-chip"><i class="fas fa-camera"></i> Paradas fotográficas</span>
+          <span class="mincl-chip"><i class="fas fa-user-tie"></i> Operador certificado</span>
+        </div>
+      </div>
+      <div class="mlegend-h"><i class="fas fa-book-open"></i> La leyenda del lugar</div>
+      <div class="mlegend">"Cuenta la tradición oral que en las noches más frías, cuando la neblina cubre la Parroquia de San Cristóbal, se escuchan sutiles silbidos ancestrales en la sierra. Los antiguos pobladores afirmaban que son los espíritus de los guerreros prehispánicos, guardianes de la magia y los imponentes pinos del pueblo."</div>
+    </div>
+  </div>
+</div>
+ 
+<!-- Tapalpa -->
+<div class="moverlay" id="m-tapalpa" onclick="closeM(event)">
+  <div class="mbox">
+    <button class="mclose" onclick="closeById('m-tapalpa')"><i class="fas fa-times"></i></button>
+    <div class="mgallery" id="g-tapalpa">
+      <img src="https://hoteleseconomicosmexico.com/fotos/jalisco/tapalpa/tapalpa-3.jpg" class="on" alt="Tapalpa pueblo" onerror="removeGalleryImg(this)">
+      <img src="https://mediaim.expedia.com/destination/2/be4f798f04cade3506f4e8cbfbfa41a4.jpg" alt="Tapalpa paisaje" onerror="removeGalleryImg(this)">
+      <img src="https://s3-us-west-1.amazonaws.com/tipsparatuviaje/wp-content/uploads/2017/01/CLIMA-EN-TAPALPA.jpg" alt="Tapalpa clima" onerror="removeGalleryImg(this)">
+      <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/e/e0/Tapalpa_Jalisco.jpg/1280px-Tapalpa_Jalisco.jpg" alt="Tapalpa Jalisco" onerror="removeGalleryImg(this)">
+      <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/8/83/Piedrotas_de_Tapalpa.jpg/1280px-Piedrotas_de_Tapalpa.jpg" alt="Las Piedrotas" onerror="removeGalleryImg(this)">
+      <div class="gnav" id="dots-tapalpa"></div>
+      <button class="garr prev" onclick="ga('tapalpa',-1,event)"><i class="fas fa-chevron-left"></i></button>
+      <button class="garr next" onclick="ga('tapalpa',1,event)"><i class="fas fa-chevron-right"></i></button>
+    </div>
+    <div class="mbody">
+      <span class="m-tag">Valle megalítico · Pueblo Mágico</span>
+      <h2>El Enigma de Las Piedrotas</h2>
+      <p class="mdesc">Tapalpa: "Lugar de Tierra de Color". Famoso por sus casas blancas con tejados rojos y las misteriosas formaciones megalíticas del Valle de Enmedio. Un paisaje único que combina naturaleza, historia y misterio a 2 horas de Guadalajara.</p>
+      <div class="mitin">
+        <div class="mitin-head"><i class="fas fa-route"></i> Itinerario del tour</div>
+        <ul class="mitin-list">
+          <li class="mitin-item"><span class="mitin-num">1</span><div class="mitin-txt"><strong>Centro y Parroquia de San Antonio</strong><span>Casas blancas, tejados rojos y el ambiente único del Pueblo Mágico.</span></div></li>
+          <li class="mitin-item"><span class="mitin-num">2</span><div class="mitin-txt"><strong>Las Piedrotas — Valle de Enmedio</strong><span>Las enigmáticas formaciones megalíticas, ideales para fotos y caminata.</span></div></li>
+          <li class="mitin-item"><span class="mitin-num">3</span><div class="mitin-txt"><strong>Salto del Nogal (opcional)</strong><span>La cascada más alta de Jalisco, con más de 100 metros de caída.</span></div></li>
+          <li class="mitin-item"><span class="mitin-num">4</span><div class="mitin-txt"><strong>Tiempo libre y antojitos</strong><span>Borrego, rompope tapalpense y artesanías en madera del pueblo.</span></div></li>
+        </ul>
+        <div class="mincl">
+          <span class="mincl-chip"><i class="fas fa-snowflake"></i> Aire acondicionado</span>
+          <span class="mincl-chip"><i class="fas fa-camera"></i> Paradas fotográficas</span>
+          <span class="mincl-chip"><i class="fas fa-user-tie"></i> Operador certificado</span>
+        </div>
+      </div>
+      <div class="mlegend-h"><i class="fas fa-book-open"></i> La leyenda del lugar</div>
+      <div class="mlegend">"Los relatos más antiguos aseguran que el Valle de Enmedio era un centro ceremonial sagrado. Se dice que las rocas poseen una carga energética protectora y que, al atardecer, sus alineaciones reproducen constelaciones diseñadas para canalizar la abundancia hacia toda la región."</div>
+    </div>
+  </div>
+</div>
+ 
+<!-- San Juan -->
+<div class="moverlay" id="m-sanjuan" onclick="closeM(event)">
+  <div class="mbox">
+    <button class="mclose" onclick="closeById('m-sanjuan')"><i class="fas fa-times"></i></button>
+    <div class="mgallery" id="g-sanjuan">
+      <img src="https://tipsparatuviaje.com/wp-content/uploads/2019/03/peregrinar-a-la-catedral-de-nuestra-senora-de-san-juan-de-los-lagos.jpg" class="on" alt="Catedral San Juan" onerror="removeGalleryImg(this)">
+      <img src="https://thf.bing.com/th/id/R.783312d006190ce78cfa9ed75407baaf?rik=JDEWRK8d6Rudfw&pid=ImgRaw&r=0" alt="San Juan de los Lagos" onerror="removeGalleryImg(this)">
+      <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/9/92/San_Juan_de_los_Lagos_-_Centro.jpg/1280px-San_Juan_de_los_Lagos_-_Centro.jpg" alt="Centro San Juan" onerror="removeGalleryImg(this)">
+      <img src="https://s-media-cache-ak0.pinimg.com/736x/32/fd/45/32fd45136689a9a6bb4567e5870eb7eb.jpg" alt="San Juan basílica" onerror="removeGalleryImg(this)">
+      <img src="https://descubreenmexico.com/wp-content/uploads/2023/07/San-Juan-de-los-Lagos-de-noche.jpg" alt="San Juan de noche" onerror="removeGalleryImg(this)">
+      <div class="gnav" id="dots-sanjuan"></div>
+      <button class="garr prev" onclick="ga('sanjuan',-1,event)"><i class="fas fa-chevron-left"></i></button>
+      <button class="garr next" onclick="ga('sanjuan',1,event)"><i class="fas fa-chevron-right"></i></button>
+    </div>
+    <div class="mbody">
+      <span class="m-tag">Turismo religioso · 2do santuario nacional</span>
+      <h2>El Primer Milagro (1623)</h2>
+      <p class="mdesc">Segundo centro de peregrinación católica más importante de México. Su imponente Basílica Catedral atrae a millones de fieles cada año que llegan a venerar a la Virgen de San Juan de los Lagos, imagen de origen indígena del siglo XVI.</p>
+      <div class="mitin">
+        <div class="mitin-head"><i class="fas fa-route"></i> Itinerario del tour</div>
+        <ul class="mitin-list">
+          <li class="mitin-item"><span class="mitin-num">1</span><div class="mitin-txt"><strong>Basílica de Nuestra Señora de San Juan</strong><span>Visita al segundo santuario más importante de México y su imponente catedral.</span></div></li>
+          <li class="mitin-item"><span class="mitin-num">2</span><div class="mitin-txt"><strong>Centro y andador principal</strong><span>Mercado de dulces típicos, nieves y artículos religiosos de la región.</span></div></li>
+          <li class="mitin-item"><span class="mitin-num">3</span><div class="mitin-txt"><strong>Tiempo de devoción y recorrido</strong><span>Espacio para la peregrinación, la oración y conocer el santuario con calma.</span></div></li>
+        </ul>
+        <div class="mincl">
+          <span class="mincl-chip"><i class="fas fa-church"></i> Turismo religioso</span>
+          <span class="mincl-chip"><i class="fas fa-users"></i> Ideal grupos y peregrinaciones</span>
+          <span class="mincl-chip"><i class="fas fa-user-tie"></i> Operador certificado</span>
+        </div>
+      </div>
+      <div class="mlegend-h"><i class="fas fa-book-open"></i> La leyenda del lugar</div>
+      <div class="mlegend">"En 1623, durante los ensayos de una familia de cirqueros, una niña falleció al caer sobre dagas afiladas. Una anciana indígena llamada Ana Lucía colocó la imagen de la Virgen sobre su pecho. Ante el asombro de todos los testigos, la pequeña se levantó completamente sana, dando inicio a la inmensa fe que mueve a millones."</div>
+    </div>
+  </div>
+</div>
+ 
+<!-- Guayabitos -->
+<div class="moverlay" id="m-guayabitos" onclick="closeM(event)">
+  <div class="mbox">
+    <button class="mclose" onclick="closeById('m-guayabitos')"><i class="fas fa-times"></i></button>
+    <div class="mgallery" id="g-guayabitos">
+      <img src="https://savoteur.com/wp-content/uploads/2023/08/rincon-de-guayabitos-mexico.jpg" class="on" alt="Rincón de Guayabitos" onerror="removeGalleryImg(this)">
+      <img src="https://i.pinimg.com/736x/0e/8f/af/0e8fafb270240620de94106104d4f64a.jpg" alt="Guayabitos playa" onerror="removeGalleryImg(this)">
+      <img src="https://blob.tusbuenasnoticias.com/images/2024/04/23/como-llegar-a-guayabitos-desde-culiacan.png" alt="Guayabitos panorámica" onerror="removeGalleryImg(this)">
+      <img src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&q=80&w=1200" alt="Playa Pacífico" onerror="removeGalleryImg(this)">
+      <img src="https://images.unsplash.com/photo-1519046904884-53103b34b206?auto=format&fit=crop&q=80&w=1200" alt="Mar turquesa" onerror="removeGalleryImg(this)">
+      <div class="gnav" id="dots-guayabitos"></div>
+      <button class="garr prev" onclick="ga('guayabitos',-1,event)"><i class="fas fa-chevron-left"></i></button>
+      <button class="garr next" onclick="ga('guayabitos',1,event)"><i class="fas fa-chevron-right"></i></button>
+    </div>
+    <div class="mbody">
+      <span class="m-tag">Alberca natural · Costa Nayarita</span>
+      <h2>El Refugio Oculto de los Piratas</h2>
+      <p class="mdesc">Rincón de Guayabitos, en la Riviera Nayarit, destaca por su mar de oleaje suave ideal para familias. Sus aguas cálidas, rodeadas de islas tropicales y vegetación exuberante, crean uno de los paisajes playeros más hermosos del Pacífico mexicano.</p>
+      <div class="mitin">
+        <div class="mitin-head"><i class="fas fa-route"></i> Itinerario del tour</div>
+        <ul class="mitin-list">
+          <li class="mitin-item"><span class="mitin-num">1</span><div class="mitin-txt"><strong>Día completo de playa</strong><span>Mar de oleaje suave en la Riviera Nayarit, ideal para familias y descanso.</span></div></li>
+          <li class="mitin-item"><span class="mitin-num">2</span><div class="mitin-txt"><strong>Paseo a Isla del Coral (opcional)</strong><span>Recorrido en lancha hacia la isla y sus aguas para esnórquel.</span></div></li>
+          <li class="mitin-item"><span class="mitin-num">3</span><div class="mitin-txt"><strong>Tiempo libre frente al mar</strong><span>Mariscos frescos, palapas y atardeceres del Pacífico mexicano.</span></div></li>
+        </ul>
+        <div class="mincl">
+          <span class="mincl-chip"><i class="fas fa-umbrella-beach"></i> Día de playa</span>
+          <span class="mincl-chip"><i class="fas fa-snowflake"></i> Aire acondicionado</span>
+          <span class="mincl-chip"><i class="fas fa-user-tie"></i> Operador certificado</span>
+        </div>
+      </div>
+      <div class="mlegend-h"><i class="fas fa-book-open"></i> La leyenda del lugar</div>
+      <div class="mlegend">"Durante los siglos XVI y XVII, la Bahía de Jaltemba era frecuentada por piratas ingleses y holandeses. Se dice que en la misteriosa 'Isla del Cangrejo' aún yacen tesoros enterrados por corsarios que esperaban el momento perfecto para zarpar."</div>
+    </div>
+  </div>
+</div>
+ 
+<!-- Tequila -->
+<div class="moverlay" id="m-tequila" onclick="closeM(event)">
+  <div class="mbox">
+    <button class="mclose" onclick="closeById('m-tequila')"><i class="fas fa-times"></i></button>
+    <div class="mgallery" id="g-tequila">
+      <img src="https://thf.bing.com/th/id/R.9ec5a9fc05cc426cf3181bc43ac3bbcd?rik=Q0lDJG6416LHpQ&riu=http%3a%2f%2factitudmag.com%2fwp-content%2fuploads%2fTour-a-Tequila-Jalisco.webp&ehk=kUbBRogWAHA2l7jacPjFHuCKhtIOgTmoNXts52VigDE%3d&risl=&pid=ImgRaw&r=0" class="on" alt="Tour Tequila" onerror="removeGalleryImg(this)">
+      <img src="https://blob.tusbuenasnoticias.com/images/2025/06/30/tequila-pueblo-magico-7c65b268-focus-0-0-825-464.webp" alt="Tequila Pueblo Mágico" onerror="removeGalleryImg(this)">
+      <img src="https://i.pinimg.com/736x/87/f8/a8/87f8a8d7a70aa9608e68d3f057d30e7a.jpg" alt="Tequila agave" onerror="removeGalleryImg(this)">
+      <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/7/7a/Tequila%2C_Jalisco_%28pueblo%29.jpg/1280px-Tequila%2C_Jalisco_%28pueblo%29.jpg" alt="Pueblo Tequila" onerror="removeGalleryImg(this)">
+      <img src="https://images.unsplash.com/photo-1514362545857-3bc16c4c7d1b?auto=format&fit=crop&q=80&w=1200" alt="Destilería tequila" onerror="removeGalleryImg(this)">
+      <div class="gnav" id="dots-tequila"></div>
+      <button class="garr prev" onclick="ga('tequila',-1,event)"><i class="fas fa-chevron-left"></i></button>
+      <button class="garr next" onclick="ga('tequila',1,event)"><i class="fas fa-chevron-right"></i></button>
+    </div>
+    <div class="mbody">
+      <span class="m-tag">Paisaje agavero UNESCO · Pueblo Mágico</span>
+      <h2>El Rayo Divino y el Agave</h2>
+      <p class="mdesc">Tequila: "Lugar en que se corta". Cuna de la emblemática bebida nacional, se caracteriza por sus espectaculares paisajes de agave azul declarados Patrimonio de la Humanidad y por conservar haciendas coloniales productoras de destilados.</p>
+      <div class="mitin">
+        <div class="mitin-head"><i class="fas fa-route"></i> Itinerario del tour</div>
+        <ul class="mitin-list">
+          <li class="mitin-item"><span class="mitin-num">1</span><div class="mitin-txt"><strong>Tequilera artesanal con degustación</strong><span>Visita a una casa 100% artesanal y degustación de tequilas y licores.</span></div></li>
+          <li class="mitin-item"><span class="mitin-num">2</span><div class="mitin-txt"><strong>Recorrido por el proceso y la cava</strong><span>Conoce la elaboración del tequila y una de las cavas más grandes de la zona.</span></div></li>
+          <li class="mitin-item"><span class="mitin-num">3</span><div class="mitin-txt"><strong>Pueblo Mágico — tiempo libre</strong><span>Andador principal, mural de la diosa del tequila, artesanías y fotos.</span></div></li>
+          <li class="mitin-item"><span class="mitin-num">4</span><div class="mitin-txt"><strong>Cierre en Cantaritos El Güero</strong><span>Los famosos cantaritos #1 para coronar la experiencia agavera.</span></div></li>
+        </ul>
+        <div class="mincl">
+          <span class="mincl-chip"><i class="fas fa-wine-bottle"></i> Degustación incluida</span>
+          <span class="mincl-chip"><i class="fas fa-snowflake"></i> Aire acondicionado</span>
+          <span class="mincl-chip"><i class="fas fa-user-tie"></i> Operador certificado</span>
+        </div>
+      </div>
+      <div class="mlegend-h"><i class="fas fa-book-open"></i> La leyenda del lugar</div>
+      <div class="mlegend">"Dice la leyenda que una tarde tormentosa, un rayo cayó sobre un campo de agaves. Al acercarse, los indígenas percibieron un aroma dulce y descubrieron que del corazón de las plantas brotaba una miel que al fermentarse generaba un líquido relajante. Lo interpretaron como un regalo de los dioses."</div>
+    </div>
+  </div>
+</div>
+ 
+<!-- Guadalajara -->
+<div class="moverlay" id="m-guadalajara" onclick="closeM(event)">
+  <div class="mbox">
+    <button class="mclose" onclick="closeById('m-guadalajara')"><i class="fas fa-times"></i></button>
+    <div class="mgallery" id="g-guadalajara">
+      <img src="https://imagenes.descubro.mx/uploads/2019/12/g4.jpg" class="on" alt="Guadalajara centro" onerror="removeGalleryImg(this)">
+      <img src="https://www.soynomada.news/__export/1700330911346/sites/debate/img/2023/11/18/guadalajaara_mex.png_1758632412.png" alt="Guadalajara ciudad" onerror="removeGalleryImg(this)">
+      <img src="https://media.istockphoto.com/id/1407401808/es/foto/guadalajara-de-noche-jalisco-m%C3%A9xico.jpg?b=1&s=170667a&w=0&k=20&c=xxriSQ3sGmqQohclXCgTs-wHO5WueJSNiM-shfolk24=" alt="Guadalajara de noche" onerror="removeGalleryImg(this)">
+      <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/3/30/Teatro_Degollado_en_Guadalajara.jpg/1280px-Teatro_Degollado_en_Guadalajara.jpg" alt="Teatro Degollado" onerror="removeGalleryImg(this)">
+      <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/a/a2/Guadalajara_Cathedral.jpg/1280px-Guadalajara_Cathedral.jpg" alt="Catedral Guadalajara" onerror="removeGalleryImg(this)">
+      <div class="gnav" id="dots-guadalajara"></div>
+      <button class="garr prev" onclick="ga('guadalajara',-1,event)"><i class="fas fa-chevron-left"></i></button>
+      <button class="garr next" onclick="ga('guadalajara',1,event)"><i class="fas fa-chevron-right"></i></button>
+    </div>
+    <div class="mbody">
+      <span class="m-tag">Perla tapatía · Capital Cultural</span>
+      <h2>El Reloj de la Muerte del Hospicio</h2>
+      <p class="mdesc">Guadalajara, capital de Jalisco, mezcla modernidad e historia colonial. Su centro histórico cuenta con la Catedral Metropolitana, el Teatro Degollado y los murales de José Clemente Orozco en el Hospicio Cabañas, Patrimonio de la Humanidad.</p>
+      <div class="mitin">
+        <div class="mitin-head"><i class="fas fa-route"></i> Itinerario del tour</div>
+        <ul class="mitin-list">
+          <li class="mitin-item"><span class="mitin-num">1</span><div class="mitin-txt"><strong>City tour del centro histórico</strong><span>Catedral Metropolitana, Rotonda de los Jaliscienses Ilustres y Teatro Degollado.</span></div></li>
+          <li class="mitin-item"><span class="mitin-num">2</span><div class="mitin-txt"><strong>Hospicio Cabañas</strong><span>Patrimonio de la Humanidad y los célebres murales de José Clemente Orozco.</span></div></li>
+          <li class="mitin-item"><span class="mitin-num">3</span><div class="mitin-txt"><strong>Tlaquepaque / Tonalá (opcional)</strong><span>Arte, artesanía y la mejor gastronomía tapatía en sus andadores.</span></div></li>
+          <li class="mitin-item"><span class="mitin-num">4</span><div class="mitin-txt"><strong>Tiempo libre</strong><span>Compras, antojitos y fotos por el corazón de la Perla Tapatía.</span></div></li>
+        </ul>
+        <div class="mincl">
+          <span class="mincl-chip"><i class="fas fa-landmark"></i> City tour cultural</span>
+          <span class="mincl-chip"><i class="fas fa-snowflake"></i> Aire acondicionado</span>
+          <span class="mincl-chip"><i class="fas fa-user-tie"></i> Operador certificado</span>
+        </div>
+      </div>
+      <div class="mlegend-h"><i class="fas fa-book-open"></i> La leyenda del lugar</div>
+      <div class="mlegend">"En los primeros años del Hospicio Cabañas, un reloj en su fachada comenzaba a detenerse de forma inexplicable. Cada vez que se paraba, un niño del hospicio fallecía. Ante el temor generalizado, el reloj fue removido de la estructura en 1952."</div>
+    </div>
+  </div>
+</div>
+ 
+<script>
+gsap.registerPlugin(ScrollTrigger);
+ 
+/* ══════════════════════════════════════
+   PARTICLES (canvas)
+══════════════════════════════════════ */
+(function(){
+  const cv = document.getElementById('pcv');
+  const cx = cv.getContext('2d');
+  function resize(){ cv.width = innerWidth; cv.height = innerHeight; }
+  resize(); window.addEventListener('resize', resize);
+  const pts = Array.from({length:70}, () => ({
+    x: Math.random()*innerWidth,
+    y: Math.random()*innerHeight,
+    r: Math.random()*1.4+.3,
+    sx:(Math.random()-.5)*.28,
+    sy:-(Math.random()*.35+.08),
+    op:Math.random()*.4+.08,
+    life:Math.random()*180,
+    max:Math.random()*180+80
+  }));
+  function reset(p){
+    p.x=Math.random()*innerWidth;
+    p.y=innerHeight+5;
+    p.life=0;
+    p.max=Math.random()*180+80;
+  }
+  function loop(){
+    cx.clearRect(0,0,cv.width,cv.height);
+    pts.forEach(p=>{
+      p.x+=p.sx; p.y+=p.sy; p.life++;
+      if(p.life>p.max||p.y<-5) reset(p);
+      const t=p.life/p.max;
+      const a=p.op*(t<.2?t/.2:t>.8?(1-t)/.2:1);
+      cx.beginPath();
+      cx.arc(p.x,p.y,p.r,0,Math.PI*2);
+      cx.fillStyle=`rgba(201,146,43,${a})`;
+      cx.fill();
+    });
+    requestAnimationFrame(loop);
+  }
+  loop();
+})();
+ 
+/* ══════════════════════════════════════
+   CURSOR
+══════════════════════════════════════ */
+(function(){
+  const cur = document.getElementById('cur');
+  const ring = document.getElementById('cur-ring');
+  if(!cur||'ontouchstart' in window) return;
+  let mx=-200,my=-200,rx=-200,ry=-200;
+  document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;});
+  (function tick(){
+    cur.style.left=mx+'px'; cur.style.top=my+'px';
+    rx+=(mx-rx)*.11; ry+=(my-ry)*.11;
+    ring.style.left=rx+'px'; ring.style.top=ry+'px';
+    requestAnimationFrame(tick);
+  })();
+  document.querySelectorAll('a,button,.dc,.fleet-card,.perk').forEach(el=>{
+    el.addEventListener('mouseenter',()=>document.body.classList.add('hovering'));
+    el.addEventListener('mouseleave',()=>document.body.classList.remove('hovering'));
+  });
+})();
+ 
+/* ══════════════════════════════════════
+   NAV STUCK
+══════════════════════════════════════ */
+const nav = document.getElementById('nav');
+window.addEventListener('scroll',()=>nav.classList.toggle('stuck',scrollY>60),{passive:true});
+ 
+/* ══════════════════════════════════════
+   HAMBURGER / DRAWER
+══════════════════════════════════════ */
+const hbg = document.getElementById('hbg');
+const drawer = document.getElementById('drawer');
+const dclose = document.getElementById('dclose');
+function openDr(){ drawer.classList.add('open');hbg.classList.add('open');document.body.style.overflow='hidden'; }
+function closeDr(){ drawer.classList.remove('open');hbg.classList.remove('open');document.body.style.overflow=''; }
+hbg.addEventListener('click',openDr);
+dclose.addEventListener('click',closeDr);
+document.querySelectorAll('.dl').forEach(a=>a.addEventListener('click',closeDr));
+ 
+/* ══════════════════════════════════════
+   LOADER → luego GSAP hero
+══════════════════════════════════════ */
+const ld = document.getElementById('loader');
+const ldLine = document.getElementById('ld-line');
+const ldPct = document.getElementById('ld-pct');
+ 
+// Animate loader bar
+gsap.to(ldLine, {
+  width:'200px', duration:1.6, ease:'power2.inOut',
+  onUpdate: function(){
+    const pct = Math.round((this.progress()||0)*100);
+    ldPct.textContent = pct+'%';
+  },
+  onComplete: () => {
+    gsap.to(ld, {
+      opacity:0, duration:.55, ease:'power2.in',
+      onComplete:()=>{ ld.style.display='none'; initAnimations(); }
+    });
+  }
+});
+ 
+/* ══════════════════════════════════════
+   GSAP ANIMATIONS
+══════════════════════════════════════ */
+function initAnimations(){
+ 
+  /* ── HERO sequence ── */
+  const tl = gsap.timeline({defaults:{ease:'power3.out'}});
+ 
+  // eyebrow slides down
+  tl.to('#hero-eyebrow', {opacity:1, y:0, duration:.7});
+ 
+  // title lines each slide up with stagger
+  tl.from('.line', {
+    y:'110%', opacity:0, duration:.85,
+    stagger:.12, ease:'power4.out'
+  }, '-=.3');
+ 
+  // sub fades in
+  tl.to('#hero-sub', {opacity:1, duration:.7}, '-=.3');
+ 
+  // buttons
+  tl.to('#hero-btns', {opacity:1, duration:.6}, '-=.4');
+ 
+  // visual slides in from right
+  tl.to('#hero-visual', {
+    opacity:1, x:0, duration:1, ease:'power3.out'
+  }, '-=.9');
+ 
+  // scroll hint
+  tl.to('#scroll-hint', {opacity:1, duration:.6}, '-=.1');
+ 
+  /* ── STATS counter ── */
+  ScrollTrigger.create({
+    trigger: '.stats',
+    start: 'top 85%',
+    once: true,
+    onEnter: () => {
+      document.querySelectorAll('.stat-num').forEach(el=>{
+        const target = +el.dataset.n;
+        const suffix = el.dataset.s||'';
+        gsap.to(el,{opacity:1,y:0,duration:.7,ease:'power2.out'});
+        const obj = {val:0};
+        gsap.to(obj,{
+          val:target, duration:1.8, ease:'power2.out',
+          delay:.2,
+          onUpdate:()=>{ el.textContent=Math.round(obj.val)+suffix; }
+        });
+      });
+    }
+  });
+ 
+  /* ── Generic scroll reveals ── */
+  // fade-up
+  gsap.utils.toArray('.g-fade').forEach(el=>{
+    gsap.to(el,{
+      opacity:1, y:0, duration:.8, ease:'power3.out',
+      scrollTrigger:{trigger:el,start:'top 85%',once:true}
+    });
+  });
+  // left
+  gsap.utils.toArray('.g-left').forEach(el=>{
+    gsap.to(el,{
+      opacity:1, x:0, duration:.85, ease:'power3.out',
+      scrollTrigger:{trigger:el,start:'top 85%',once:true}
+    });
+  });
+  // right
+  gsap.utils.toArray('.g-right').forEach(el=>{
+    gsap.to(el,{
+      opacity:1, x:0, duration:.85, ease:'power3.out',
+      scrollTrigger:{trigger:el,start:'top 85%',once:true}
+    });
+  });
+  // scale / cards — stagger by parent
+  gsap.utils.toArray('.fleet-grid').forEach(grid=>{
+    gsap.to(grid.querySelectorAll('.g-scale'),{
+      opacity:1, scale:1, duration:.75, ease:'power3.out',
+      stagger:.15,
+      scrollTrigger:{trigger:grid,start:'top 82%',once:true}
+    });
+  });
+  gsap.utils.toArray('.dest-grid').forEach(grid=>{
+    gsap.to(grid.querySelectorAll('.g-scale'),{
+      opacity:1, scale:1, duration:.65, ease:'power3.out',
+      stagger:.08,
+      scrollTrigger:{trigger:grid,start:'top 82%',once:true}
+    });
+  });
+ 
+  /* ── Parallax hero image subtle ── */
+  gsap.to('#hero-visual .hero-photo img',{
+    yPercent:10,
+    ease:'none',
+    scrollTrigger:{trigger:'.hero',start:'top top',end:'bottom top',scrub:true}
+  });
+ 
+  /* ── Horizontal marquee-like scroll for testi background deco ── */
+  gsap.to('.testi-deco',{
+    x:'-8%',
+    ease:'none',
+    scrollTrigger:{trigger:'.testi',start:'top bottom',end:'bottom top',scrub:1}
+  });
+}
+ 
+/* ══════════════════════════════════════
+   MODALES — oculta imágenes rotas y
+   reconstruye dots automáticamente
+══════════════════════════════════════ */
+const gState = {};
+ 
+function removeGalleryImg(img) {
+  img.style.display = 'none';
+  img.classList.remove('on');
+}
+ 
+function rebuildDots(id) {
+  const gallery = document.getElementById('g-' + id);
+  if (!gallery) return;
+  const dotsEl = document.getElementById('dots-' + id);
+  if (!dotsEl) return;
+  const visible = Array.from(gallery.querySelectorAll('img')).filter(i => i.style.display !== 'none');
+  /* activa la primera visible */
+  visible.forEach((img, i) => img.classList.toggle('on', i === 0));
+  gState[id] = 0;
+  /* genera los dots solo para las imágenes que sí cargaron */
+  dotsEl.innerHTML = visible.map((_, i) =>
+    `<button class="gdot ${i===0?'on':''}" onclick="gs('${id}',${i},event)"></button>`
+  ).join('');
+}
+ 
+function openM(id) {
+  const m = document.getElementById('m-' + id);
+  if (!m) return;
+  m.classList.add('active');
+  document.body.style.overflow = 'hidden';
+  const gallery = document.getElementById('g-' + id);
+  if (!gallery) return;
+  const imgs = Array.from(gallery.querySelectorAll('img'));
+  let pending = imgs.length;
+  function onSettle() {
+    pending--;
+    if (pending <= 0) rebuildDots(id);
+  }
+  imgs.forEach(img => {
+    /* resetea display por si se reabre */
+    if (img.style.display === 'none' && img.naturalWidth > 0) img.style.display = '';
+    if (img.complete) {
+      if (img.naturalWidth === 0) removeGalleryImg(img);
+      onSettle();
+    } else {
+      img.addEventListener('load', onSettle, { once: true });
+      img.addEventListener('error', () => { removeGalleryImg(img); onSettle(); }, { once: true });
+    }
+  });
+  /* fallback: si ya todo estaba cargado */
+  if (pending === 0) rebuildDots(id);
+}
+ 
+function closeM(e) {
+  if (e.target.classList.contains('moverlay')) {
+    e.target.classList.remove('active');
+    document.body.style.overflow = '';
+  }
+}
+function closeById(id) {
+  document.getElementById(id).classList.remove('active');
+  document.body.style.overflow = '';
+}
+function gs(id, idx, e) {
+  if (e) e.stopPropagation();
+  const gallery = document.getElementById('g-' + id);
+  if (!gallery) return;
+  const visible = Array.from(gallery.querySelectorAll('img')).filter(i => i.style.display !== 'none');
+  const dots = gallery.querySelectorAll('.gdot');
+  if (idx >= visible.length) idx = 0;
+  if (idx < 0) idx = visible.length - 1;
+  gState[id] = idx;
+  visible.forEach((img, i) => img.classList.toggle('on', i === idx));
+  dots.forEach((d, i) => d.classList.toggle('on', i === idx));
+}
+function ga(id, dir, e) {
+  if (e) e.stopPropagation();
+  gs(id, (gState[id] || 0) + dir);
+}
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    document.querySelectorAll('.moverlay.active').forEach(m => {
+      m.classList.remove('active');
+      document.body.style.overflow = '';
+    });
+  }
+});
+ 
+/* ── Carga imágenes de tarjetas de destino como background por si <img> falla ── */
+(function(){
+  const cardImgs = {
+    'mazamitla': [
+      'https://upload.wikimedia.org/wikipedia/commons/thumb/c/c2/Mazamitla_Jalisco_Parroquia_San_Cristobal.jpg/1280px-Mazamitla_Jalisco_Parroquia_San_Cristobal.jpg',
+      'https://images.unsplash.com/photo-1501854140801-50d01698950b?auto=format&fit=crop&q=80&w=900'
+    ],
+    'tapalpa': [
+      'https://upload.wikimedia.org/wikipedia/commons/thumb/e/e0/Tapalpa_Jalisco.jpg/1280px-Tapalpa_Jalisco.jpg',
+      'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&q=80&w=900'
+    ],
+    'sanjuan': [
+      'https://upload.wikimedia.org/wikipedia/commons/9/92/San_Juan_de_los_Lagos_-_Centro.jpg',
+      'https://images.unsplash.com/photo-1548625149-720fb4d26c7b?auto=format&fit=crop&q=80&w=900'
+    ],
+    'guayabitos': [
+      'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&q=80&w=900',
+      'https://images.unsplash.com/photo-1519046904884-53103b34b206?auto=format&fit=crop&q=80&w=900'
+    ],
+    'tequila': [
+      'https://upload.wikimedia.org/wikipedia/commons/thumb/7/7a/Tequila%2C_Jalisco_%28pueblo%29.jpg/1280px-Tequila%2C_Jalisco_%28pueblo%29.jpg',
+      'https://images.unsplash.com/photo-1514362545857-3bc16c4c7d1b?auto=format&fit=crop&q=80&w=900'
+    ],
+    'guadalajara': [
+      'https://upload.wikimedia.org/wikipedia/commons/thumb/3/30/Teatro_Degollado_en_Guadalajara.jpg/1280px-Teatro_Degollado_en_Guadalajara.jpg',
+      'https://images.unsplash.com/photo-1569336415962-a4bd9f69cd83?auto=format&fit=crop&q=80&w=900'
+    ]
+  };
+ 
+  Object.keys(cardImgs).forEach(id => {
+    const card = document.querySelector(`[onclick="openM('${id}')"]`);
+    if (!card) return;
+    const imgEl = card.querySelector('img');
+    if (!imgEl) return;
+ 
+    function tryLoad(urls, idx) {
+      if (idx >= urls.length) return;
+      const tester = new Image();
+      tester.onload = () => {
+        imgEl.src = urls[idx];
+        imgEl.style.opacity = '1';
+      };
+      tester.onerror = () => tryLoad(urls, idx + 1);
+      tester.src = urls[idx];
+    }
+ 
+    imgEl.onerror = () => {
+      const urls = cardImgs[id];
+      const current = imgEl.src;
+      const nextIdx = urls.findIndex(u => u !== current);
+      tryLoad(urls.filter(u => u !== current), 0);
+    };
+ 
+    /* Fuerza intento si la imagen no cargó al arrancar */
+    if (imgEl.complete && imgEl.naturalWidth === 0) {
+      tryLoad(cardImgs[id], 0);
+    }
+  });
+})();
+/* ===== GPS: captura de ubicación del cliente ===== */
+let gpsData = null;
+(function(){
+  const btn = document.getElementById('gpsBtn');
+  const note = document.getElementById('gpsNote');
+  if(!btn) return;
+  btn.addEventListener('click', function(){
+    if(!('geolocation' in navigator)){
+      if(note){ note.textContent = 'Tu navegador no permite compartir ubicación.'; note.style.display='block'; }
+      return;
+    }
+    const original = btn.innerHTML;
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Ubicando…';
+    if(note){ note.textContent = 'Permite el acceso a tu ubicación en el navegador…'; note.style.display='block'; }
+    navigator.geolocation.getCurrentPosition(
+      function(pos){
+        const lat = pos.coords.latitude.toFixed(6);
+        const lng = pos.coords.longitude.toFixed(6);
+        gpsData = { lat, lng, link: `https://www.google.com/maps?q=${lat},${lng}` };
+        btn.disabled = false;
+        btn.classList.add('ok');
+        btn.innerHTML = '<i class="fas fa-circle-check"></i> Listo';
+        if(note){ note.textContent = 'Ubicación capturada. Se enviará junto con tu solicitud.'; note.style.display='block'; }
+        const sal = document.getElementById('fsalida');
+        if(sal && !sal.value.trim()){ sal.value = `Mi ubicación GPS (${lat}, ${lng})`; }
+      },
+      function(err){
+        btn.disabled = false;
+        btn.innerHTML = original;
+        let m = 'No fue posible obtener tu ubicación.';
+        if(err.code === 1) m = 'Permiso denegado. Puedes escribir tu dirección manualmente.';
+        else if(err.code === 3) m = 'La ubicación tardó demasiado. Intenta de nuevo o escribe tu dirección.';
+        if(note){ note.textContent = m; note.style.display='block'; }
+      },
+      { enableHighAccuracy:true, timeout:10000, maximumAge:0 }
+    );
+  });
+})();
+ 
+/* ===== Envío de solicitud por WhatsApp (formato empresarial) ===== */
+document.getElementById('fCot').addEventListener('submit',function(e){
+  e.preventDefault();
+  const n  = document.getElementById('fnombre').value.trim();
+  const sal= document.getElementById('fsalida').value.trim();
+  const d  = document.getElementById('fdestino').value;
+  const u  = document.getElementById('funidad').value;
+  const f  = document.getElementById('ffecha').value;
+  const h  = document.getElementById('fhora').value;
+  const px = document.getElementById('fpax').value;
+  const ds = document.getElementById('fdias').value;
+ 
+  let fechaFmt = f;
+  if(f){
+    const dt = new Date(f + 'T00:00:00');
+    if(!isNaN(dt)) fechaFmt = dt.toLocaleDateString('es-MX', {weekday:'long', day:'numeric', month:'long', year:'numeric'});
+  }
+ 
+  const L = [];
+  L.push('*TRANSPORTES LR* — Solicitud de cotización');
+  L.push('━━━━━━━━━━━━━━━━━━━━');
+  L.push('👤 *Cliente:* ' + n);
+  L.push('📍 *Punto de salida:* ' + sal);
+  L.push('🎯 *Destino:* ' + d);
+  L.push('🚐 *Vehículo:* ' + u);
+  L.push('👥 *Pasajeros:* ' + px);
+  L.push('📆 *Fecha de salida:* ' + fechaFmt);
+  L.push('🕐 *Hora de salida:* ' + h);
+  L.push('📅 *Días de servicio:* ' + ds + ' día(s)');
+  if(gpsData){
+    L.push('━━━━━━━━━━━━━━━━━━━━');
+    L.push('📌 *Ubicación GPS del cliente:*');
+    L.push(gpsData.link);
+  }
+  L.push('━━━━━━━━━━━━━━━━━━━━');
+  L.push('Quedo atento para confirmar disponibilidad y tarifa. ¡Gracias!');
+ 
+  const msg = L.join('\n');
+  window.open(`https://wa.me/523343194831?text=${encodeURIComponent(msg)}`,'_blank');
+});
+</script>
+</body>
+</html>
